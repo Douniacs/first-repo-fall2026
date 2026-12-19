@@ -1,42 +1,44 @@
-class User {
-    constructor(name, level, points, imageURL, description, color, linkedInURL) {
+// A profile holds everything one card needs to show.
+class Profile {
+    constructor({ name, level, points, photo, bio, color, linkedin }) {
         this.name = name;
         this.level = level;
         this.points = points;
-        this.imageURL = imageURL;
-        this.description = description;
+        this.photo = photo;
+        this.bio = bio;
         this.color = color;
-        this.linkedInURL = linkedInURL;
+        this.linkedin = linkedin;
     }
 }
 
-const LOREM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce a volutpat mauris, at molestie lacus. Nam vestibulum sodales odio ut pulvinar.";
-const AVATAR = "https://www.w3schools.com/howto/img_avatar.png";
+const BIO = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce a volutpat mauris, at molestie lacus. Nam vestibulum sodales odio ut pulvinar.";
+const PHOTO = "https://www.w3schools.com/howto/img_avatar.png";
+const LINKEDIN = "https://www.linkedin.com/";
 
-const allUsers = [
-    new User("John Doe", 13, 5434, AVATAR, LOREM, "#3015e8", "https://www.linkedin.com/"),
-    new User("Johnny Doe", 14, 5532, AVATAR, LOREM, "#c83e2b", "https://www.linkedin.com/"),
-    new User("Jack Pap", 26, 3434, AVATAR, LOREM, "#e6c200", "https://www.linkedin.com/"),
-    new User("Peach Reap", 26, 3434, AVATAR, LOREM, "#808080", "https://www.linkedin.com/"),
+const profiles = [
+    new Profile({ name: "John Doe", level: 13, points: 5434, photo: PHOTO, bio: BIO, color: "#3015e8", linkedin: LINKEDIN }),
+    new Profile({ name: "Johnny Doe", level: 14, points: 5532, photo: PHOTO, bio: BIO, color: "#c83e2b", linkedin: LINKEDIN }),
+    new Profile({ name: "Jack Pap", level: 26, points: 3434, photo: PHOTO, bio: BIO, color: "#e6c200", linkedin: LINKEDIN }),
+    new Profile({ name: "Peach Reap", level: 26, points: 3434, photo: PHOTO, bio: BIO, color: "#808080", linkedin: LINKEDIN }),
 ];
 
-// build one card and append it to the page
-function addUserCardToDOM(user) {
-    $("#card-container").append(`
-        <div class="card">
-            <div class="profile" style="background-color: ${user.color}">
-                <span class="badge">Level ${user.level}</span>
-                <img src="${user.imageURL}" alt="${user.name}">
-                <span class="badge user-point" data-name="${user.name}">${user.points} points</span>
+// Build the HTML for one card. data-index tells the buttons which profile to change.
+function buildCard(profile, index) {
+    return $(`
+        <div class="card" data-index="${index}">
+            <div class="profile" style="background-color: ${profile.color}">
+                <span class="badge">Level ${profile.level}</span>
+                <img src="${profile.photo}" alt="${profile.name}">
+                <span class="badge points">${profile.points} points</span>
                 <div class="point-buttons">
-                    <button onclick="decrementPoints('${user.name}')">-</button>
-                    <button onclick="incrementPoints('${user.name}')">+</button>
+                    <button class="minus">-</button>
+                    <button class="plus">+</button>
                 </div>
             </div>
             <div class="info">
-                <h2>${user.name}</h2>
-                <p>${user.description}</p>
-                <a class="linkedin" href="${user.linkedInURL}" target="_blank" aria-label="${user.name} on LinkedIn">
+                <h2>${profile.name}</h2>
+                <p>${profile.bio}</p>
+                <a class="linkedin" href="${profile.linkedin}" target="_blank">
                     <i class="fa fa-linkedin-square"></i>
                 </a>
             </div>
@@ -44,34 +46,31 @@ function addUserCardToDOM(user) {
     `);
 }
 
-// clear the container first so re-rendering never duplicates cards
-function renderUsersToDOM(userList) {
-    $("#card-container").empty();
-    userList.forEach(addUserCardToDOM);
+// Draw every card from scratch (emptying first avoids duplicates).
+function showCards() {
+    const $container = $("#card-container").empty();
+    profiles.forEach((profile, index) => $container.append(buildCard(profile, index)));
 }
 
-function changePoints(name, amount) {
-    const user = allUsers.find((u) => u.name === name);
-    user.points += amount;
-    $(`.user-point[data-name="${name}"]`).text(`${user.points} points`);
-}
+// One click handler for all + and - buttons (event delegation),
+// so no onclick attributes are needed in the HTML.
+$("#card-container").on("click", ".plus, .minus", function () {
+    const $card = $(this).closest(".card");
+    const profile = profiles[$card.data("index")];
+    profile.points += $(this).hasClass("plus") ? 1 : -1;
+    $card.find(".points").text(`${profile.points} points`);
+});
 
-function incrementPoints(name) {
-    changePoints(name, 1);
-}
+// Each sort option says how to compare two profiles.
+const sorters = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    level: (a, b) => b.level - a.level,
+    points: (a, b) => b.points - a.points,
+};
 
-function decrementPoints(name) {
-    changePoints(name, -1);
-}
+$("#sortBy").on("change", function () {
+    profiles.sort(sorters[this.value]);
+    showCards();
+});
 
-// numbers sort high to low, names sort A to Z
-function sortUsers() {
-    const property = $("#sortBy").val();
-    allUsers.sort((a, b) => {
-        if (property === "name") return a.name.localeCompare(b.name);
-        return b[property] - a[property];
-    });
-    renderUsersToDOM(allUsers);
-}
-
-renderUsersToDOM(allUsers);
+showCards();
