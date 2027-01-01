@@ -20,6 +20,11 @@ class Profile {
 let client;
 let profiles = [];
 
+// Add a comma to big numbers: 13154 becomes 13,154.
+function formatPoints(points) {
+    return points.toLocaleString("en-US");
+}
+
 // Build the HTML for one card. data-index tells the buttons which profile to change.
 function buildCard(profile, index) {
     return $(`
@@ -27,7 +32,7 @@ function buildCard(profile, index) {
             <div class="profile" style="background-color: ${profile.color}">
                 <span class="badge">Level ${profile.level}</span>
                 <img src="${profile.photo}" alt="${profile.name}">
-                <span class="badge points">${profile.points} points</span>
+                <span class="badge points">${formatPoints(profile.points)} points</span>
                 <div class="point-buttons">
                     <button class="minus">-</button>
                     <button class="plus">+</button>
@@ -74,7 +79,7 @@ $("#card-container").on("click", ".plus, .minus", async function () {
     }
 
     profile.points = newPoints;
-    $card.find(".points").text(`${newPoints} points`);
+    $card.find(".points").text(`${formatPoints(newPoints)} points`);
 });
 
 // Each sort option says how to compare two profiles.

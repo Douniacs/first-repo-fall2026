@@ -22,14 +22,12 @@ on students for select to anon, authenticated using (true);
 create policy "Anyone can update points"
 on students for update to anon, authenticated using (true) with check (true);
 
-insert into students (name, level, points, photo, bio, color, linkedin)
-select v.name, v.level, v.points,
-  'https://www.w3schools.com/howto/img_avatar.png',
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce a volutpat mauris, at molestie lacus. Nam vestibulum sodales odio ut pulvinar.',
-  v.color, 'https://www.linkedin.com/'
-from (values
-  ('John Doe', 13, 5434, '#3015e8'),
-  ('Johnny Doe', 14, 5532, '#c83e2b'),
-  ('Jack Pap', 26, 3434, '#e6c200'),
-  ('Peach Reap', 26, 3434, '#808080')
-) as v(name, level, points, color);
+insert into students (name, level, points, color, photo, bio, linkedin) values
+  ('Jim Smith', 13, 13154, '#9BB8D3', 'https://cdn-icons-png.flaticon.com/512/6997/6997668.png',
+   'Full-stack learner building dynamic web apps without hard-coded arrays.', 'https://www.linkedin.com/'),
+  ('Mark Anthony', 22, 29378, '#9BC1A8', 'https://cdn-icons-png.flaticon.com/512/6997/6997551.png',
+   'Community mentor supporting developers in mastering modern web tools.', 'https://www.linkedin.com/'),
+  ('Women In Tech', 14, 6998, '#F2C6B4', 'https://cdn-icons-png.flaticon.com/512/6997/6997662.png',
+   'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce a volutpat mauris, at molestie lacus.', 'https://www.linkedin.com/'),
+  ('Jane Doe', 11, 10153, '#E8A2A8', 'https://cdn-icons-png.flaticon.com/512/11498/11498793.png',
+   'Passionate frontend developer exploring cloud databases with Supabase and JavaScript.', 'https://www.linkedin.com/');
